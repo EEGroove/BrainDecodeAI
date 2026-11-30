@@ -1,0 +1,142 @@
+{
+  "tool_version": "1.0.0",
+  "paradigm": "ssvep",
+  "dataset": "Nakanishi2015",
+  "sampling_hz": 256,
+  "channels": [
+    "PO7",
+    "PO3",
+    "POz",
+    "PO4",
+    "PO8",
+    "O1",
+    "Oz",
+    "O2"
+  ],
+  "labels": [
+    "9.25 Hz",
+    "11.25 Hz",
+    "13.25 Hz",
+    "9.75 Hz",
+    "11.75 Hz",
+    "13.75 Hz",
+    "10.25 Hz",
+    "12.25 Hz",
+    "14.25 Hz",
+    "10.75 Hz",
+    "12.75 Hz",
+    "14.75 Hz"
+  ],
+  "subjects": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "holdouts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "trials": 1800,
+  "epochs": 12,
+  "seed": 20261120,
+  "cpu_threads": 2,
+  "checkpoint_saved": true,
+  "input_sha256": [
+    {
+      "file": "s1.mat",
+      "sha256": "dea3eecb45cf9295e41b1eb1dfca0d63febf3537a0e35f5036aba5cde661c9e5"
+    },
+    {
+      "file": "s2.mat",
+      "sha256": "d36e829c2e2d28f650ee424b0558db41f9db5236146700197395b01eef1bb4b4"
+    },
+    {
+      "file": "s3.mat",
+      "sha256": "60be5572f58c83aba05312003847bcab9c3d7004f888ed74685d5b61c1aabf0d"
+    },
+    {
+      "file": "s4.mat",
+      "sha256": "bbeaca8d516c9a958d4eac30211b771d30ead1404707744e77e226a08c45204e"
+    },
+    {
+      "file": "s5.mat",
+      "sha256": "ae516f18fb3c40f953a3e46e338f0d28a4bcdc79e63b5ff688f46db16729e501"
+    },
+    {
+      "file": "s6.mat",
+      "sha256": "647cd71eaac5085725024a65105fad1629c7c2bd8a478784999b767c5f40b589"
+    },
+    {
+      "file": "s7.mat",
+      "sha256": "858e094341c9be47e133dcfdee3ecd4d216ee3de1812832115c7b231cfff0b64"
+    },
+    {
+      "file": "s8.mat",
+      "sha256": "7a2ef2dfbedda89ec22a32b1f20083c9fd44ff6b2dfa298389985faf831f983f"
+    },
+    {
+      "file": "s9.mat",
+      "sha256": "03349983da36e4c619a44998453db5bfb7ca067dbee63e7b98050558dcb23396"
+    },
+    {
+      "file": "s10.mat",
+      "sha256": "e71f4968ee954d39ea184ae34611e4d2e43ea5f473f1825a73b28b09157e72ee"
+    }
+  ],
+  "highest_score_errors": [
+    {
+      "subject": 5,
+      "trial_index": 95,
+      "block": 8,
+      "source_trial": 12,
+      "true_label": "14.75 Hz",
+      "baseline_label": "14.75 Hz",
+      "eegnet_label": "10.75 Hz",
+      "eegnet_softmax": 0.6080595254898071
+    },
+    {
+      "subject": 5,
+      "trial_index": 112,
+      "block": 10,
+      "source_trial": 5,
+      "true_label": "11.75 Hz",
+      "baseline_label": "11.75 Hz",
+      "eegnet_label": "9.25 Hz",
+      "eegnet_softmax": 0.5932703018188477
+    },
+    {
+      "subject": 10,
+      "trial_index": 50,
+      "block": 5,
+      "source_trial": 3,
+      "true_label": "13.25 Hz",
+      "baseline_label": "9.75 Hz",
+      "eegnet_label": "12.75 Hz",
+      "eegnet_softmax": 0.5859991908073425
+    }
+  ],
+  "runtime": {
+    "python": "3.13.13",
+    "system": "Windows",
+    "numpy": "2.5.1",
+    "scipy": "1.18.0",
+    "scikit_learn": "1.9.0",
+    "torch": "2.11.0+cpu"
+  },
+  "elapsed_seconds": 129.777
+}

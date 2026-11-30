@@ -1,0 +1,71 @@
+{
+  "tested_at": "2026-11-30T07:21:28.371Z",
+  "dataset": "BCI Competition IV 2a",
+  "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+  "trials": 411,
+  "results": [
+    {
+      "case": "bands",
+      "task": "用这批脑电做左右手运动想象的跨受试者验证。固定训练轮数，只比较不同的带通频段。",
+      "status": "done",
+      "tool": "run_nested_validation",
+      "folds": 3,
+      "export_status": 200,
+      "goal": "grouped",
+      "focus": "bands",
+      "candidates_per_fold": [
+        2,
+        2,
+        2
+      ],
+      "test_trials": 411,
+      "holdouts": [
+        "S01",
+        "S02",
+        "S03"
+      ]
+    },
+    {
+      "case": "quick",
+      "task": "我想先看看左右手运动想象流程能否跑通。请快速跑一折，保持滤波频段不变，只搜索训练轮数。",
+      "status": "done",
+      "tool": "run_nested_validation",
+      "folds": 1,
+      "export_status": 200,
+      "goal": "quick",
+      "focus": "epochs",
+      "candidates_per_fold": [
+        2
+      ],
+      "test_trials": 137,
+      "holdouts": [
+        "S03"
+      ]
+    },
+    {
+      "case": "typed",
+      "task": "时间不多，先用这批脑电试跑一折左右手运动想象。请同时比较滤波范围和训练轮数。",
+      "status": "done",
+      "tool": "run_nested_validation",
+      "folds": 1,
+      "export_status": 200,
+      "goal": "quick",
+      "focus": "both",
+      "candidates_per_fold": [
+        4
+      ],
+      "test_trials": 137,
+      "holdouts": [
+        "S03"
+      ]
+    },
+    {
+      "case": "clarification",
+      "task": "请用这批脑电做实时情绪识别。",
+      "status": "clarify",
+      "tool": "clarify_task",
+      "folds": 0,
+      "export_status": 400
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+data/
+runs/
+trials/
+*.mat
+*.npy
+*.npz
+*.pt
+*.pth
+*.gguf
+*.safetensors
+*.part

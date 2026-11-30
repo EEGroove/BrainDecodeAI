@@ -1,0 +1,98 @@
+{
+  "completed": "2026-11-20T18:48:07+09:00",
+  "data": {
+    "name": "BCI Competition IV 2a",
+    "source": "公开脑电示例 · S01–S03 · T 场次",
+    "fs": 250,
+    "channels": [
+      "Fz",
+      "FC3",
+      "FC1",
+      "FCz",
+      "FC2",
+      "FC4",
+      "C5",
+      "C3",
+      "C1",
+      "Cz",
+      "C2",
+      "C4",
+      "C6",
+      "CP3",
+      "CP1",
+      "CPz",
+      "CP2",
+      "CP4",
+      "P1",
+      "Pz",
+      "P2",
+      "POz"
+    ],
+    "trials": 411,
+    "subjects": 3,
+    "class_counts": [
+      205,
+      206
+    ],
+    "duration": 4.0,
+    "max_start": 2.0
+  },
+  "preprocessing": {
+    "start": 0.5,
+    "low": 8.0,
+    "high": 30.0,
+    "standardize": false
+  },
+  "split": "受试者留出",
+  "holdout": "S03",
+  "train_trials": 274,
+  "test_trials": 137,
+  "train_subjects": [
+    "S01",
+    "S02"
+  ],
+  "test_subjects": [
+    "S03"
+  ],
+  "train_groups": [],
+  "epochs": 12,
+  "seed": 20261120,
+  "elapsed_s": 4.81319099990651,
+  "torch": "2.11.0+cpu",
+  "metrics": [
+    {
+      "model": "EEGNet",
+      "accuracy": 0.5620437956204379,
+      "balanced_accuracy": 0.560848252344416,
+      "macro_f1": 0.5493421052631579,
+      "inference_ms": 0.5566498730331659,
+      "matrix": [
+        [
+          50,
+          19
+        ],
+        [
+          41,
+          27
+        ]
+      ]
+    },
+    {
+      "model": "CSP + LDA",
+      "accuracy": 0.8832116788321168,
+      "balanced_accuracy": 0.8827791986359761,
+      "macro_f1": 0.8827054794520548,
+      "inference_ms": 0.11819996871054173,
+      "matrix": [
+        [
+          65,
+          4
+        ],
+        [
+          12,
+          56
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+﻿model,true_label,pred_left,pred_right
+EEGNet,左手,50,19
+EEGNet,右手,41,27
+CSP + LDA,左手,65,4
+CSP + LDA,右手,12,56

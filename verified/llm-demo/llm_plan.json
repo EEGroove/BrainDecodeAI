@@ -1,0 +1,18 @@
+{
+  "tool": "run_nested_validation",
+  "goal": "grouped",
+  "focus": "both",
+  "reason": "用户希望验证换受试者后模型性能是否稳定，因此需要在每个受试者留出的验证集上进行分组比较；同时要求自动搜索滤波范围和训练轮数，因此需同时优化频段和训练轮数，故选择 both 作为 focus。",
+  "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+  "task": "我想知道换一位受试者后还准不准。请给 EEGNet 自动找合适的滤波范围和训练轮数，然后与 CSP + LDA 对照。",
+  "summary": {
+    "trials": 411,
+    "subjects": 3,
+    "channels": 22,
+    "sampling_hz": 250,
+    "validation": "受试者留出",
+    "holdout_count": 3
+  },
+  "elapsed_s": 10.37,
+  "completion_tokens": 94
+}

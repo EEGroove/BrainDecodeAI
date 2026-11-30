@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>BrainDecode AI · EEG 智能分析平台</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#data" aria-label="BrainDecode AI 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M2.5 12h4l2.5-5.5 3.5 11 2.5-7 1.5 1.5h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span><strong>BrainDecode AI</strong><small>EEG 智能分析平台</small></span>
+      </a>
+      <nav id="nav" aria-label="实验流程"></nav>
+      <div class="sidebar-footer">
+        <span class="local-dot"></span>
+        <div><strong>本地工作区</strong><small>数据在本机处理</small></div>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb">工作区 <span aria-hidden="true">/</span> <strong id="breadcrumb">数据管理</strong></div>
+        <span class="task-tag"><span class="task-icon" aria-hidden="true">◈</span> 运动想象 · 左手 / 右手</span>
+      </header>
+      <main id="content"><div class="loading-screen" role="status">正在连接本地工作区…</div></main>
+    </div>
+  </div>
+  <input type="file" id="eeg-file" accept=".mat,.npz" hidden>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

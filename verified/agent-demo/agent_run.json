@@ -1,0 +1,319 @@
+{
+  "status": "done",
+  "plan": {
+    "goal": "分组验证",
+    "data": {
+      "name": "BCI Competition IV 2a",
+      "source": "公开脑电示例 · S01–S03 · T 场次",
+      "fs": 250,
+      "channels": [
+        "Fz",
+        "FC3",
+        "FC1",
+        "FCz",
+        "FC2",
+        "FC4",
+        "C5",
+        "C3",
+        "C1",
+        "Cz",
+        "C2",
+        "C4",
+        "C6",
+        "CP3",
+        "CP1",
+        "CPz",
+        "CP2",
+        "CP4",
+        "P1",
+        "Pz",
+        "P2",
+        "POz"
+      ],
+      "trials": 411,
+      "subjects": 3,
+      "class_counts": [
+        205,
+        206
+      ],
+      "duration": 4.0,
+      "max_start": 2.0
+    },
+    "strategy": "受试者留出",
+    "holdouts": [
+      "S01",
+      "S02",
+      "S03"
+    ],
+    "eligible_groups": 3,
+    "epochs": 12,
+    "seed": 20261120,
+    "preprocessing": {
+      "start": 0.5,
+      "window_s": 2,
+      "low": 8,
+      "high": 30,
+      "standardize": false
+    }
+  },
+  "folds": [
+    {
+      "holdout": "S01",
+      "train_trials": 273,
+      "test_trials": 138,
+      "train_groups": [
+        "S02",
+        "S03"
+      ],
+      "test_groups": [
+        "S01"
+      ],
+      "shared_trials": 0,
+      "shared_groups": [],
+      "metrics": [
+        {
+          "model": "EEGNet",
+          "accuracy": 0.5289855072463768,
+          "balanced_accuracy": 0.5289855072463767,
+          "macro_f1": 0.5233540570699824,
+          "inference_ms": 0.5725998198613524,
+          "matrix": [
+            [
+              29,
+              40
+            ],
+            [
+              25,
+              44
+            ]
+          ]
+        },
+        {
+          "model": "CSP + LDA",
+          "accuracy": 0.7463768115942029,
+          "balanced_accuracy": 0.7463768115942029,
+          "macro_f1": 0.7362817362817362,
+          "inference_ms": 0.11859997175633907,
+          "matrix": [
+            [
+              38,
+              31
+            ],
+            [
+              4,
+              65
+            ]
+          ]
+        }
+      ],
+      "seconds": 4.583993699867278
+    },
+    {
+      "holdout": "S02",
+      "train_trials": 275,
+      "test_trials": 136,
+      "train_groups": [
+        "S01",
+        "S03"
+      ],
+      "test_groups": [
+        "S02"
+      ],
+      "shared_trials": 0,
+      "shared_groups": [],
+      "metrics": [
+        {
+          "model": "EEGNet",
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.4955656500108155,
+          "macro_f1": 0.44728663638536936,
+          "inference_ms": 0.49545010551810265,
+          "matrix": [
+            [
+              13,
+              54
+            ],
+            [
+              14,
+              55
+            ]
+          ]
+        },
+        {
+          "model": "CSP + LDA",
+          "accuracy": 0.6544117647058824,
+          "balanced_accuracy": 0.6529309971879732,
+          "macro_f1": 0.6501559848940944,
+          "inference_ms": 0.12229988351464272,
+          "matrix": [
+            [
+              37,
+              30
+            ],
+            [
+              17,
+              52
+            ]
+          ]
+        }
+      ],
+      "seconds": 3.4667915999889374
+    },
+    {
+      "holdout": "S03",
+      "train_trials": 274,
+      "test_trials": 137,
+      "train_groups": [
+        "S01",
+        "S02"
+      ],
+      "test_groups": [
+        "S03"
+      ],
+      "shared_trials": 0,
+      "shared_groups": [],
+      "metrics": [
+        {
+          "model": "EEGNet",
+          "accuracy": 0.5620437956204379,
+          "balanced_accuracy": 0.560848252344416,
+          "macro_f1": 0.5493421052631579,
+          "inference_ms": 0.5445999559015036,
+          "matrix": [
+            [
+              50,
+              19
+            ],
+            [
+              41,
+              27
+            ]
+          ]
+        },
+        {
+          "model": "CSP + LDA",
+          "accuracy": 0.8832116788321168,
+          "balanced_accuracy": 0.8827791986359761,
+          "macro_f1": 0.8827054794520548,
+          "inference_ms": 0.12370001059025526,
+          "matrix": [
+            [
+              65,
+              4
+            ],
+            [
+              12,
+              56
+            ]
+          ]
+        }
+      ],
+      "seconds": 3.2908961998764426
+    }
+  ],
+  "trace": [
+    {
+      "action": "检查输入",
+      "message": "读取 411 条试次、3 名受试者与 22 个通道。",
+      "at_s": 0.0
+    },
+    {
+      "action": "制定方案",
+      "message": "采用受试者留出，按固定顺序执行 3 折，每折训练 12 轮。",
+      "at_s": 0.0
+    },
+    {
+      "action": "核验划分",
+      "message": "预定各折的训练、测试组均无重叠，测试试次没有重复计数。",
+      "at_s": 0.0
+    },
+    {
+      "action": "处理脑电",
+      "message": "已裁切 0.5–2.5 秒并完成 8–30 Hz 带通。",
+      "at_s": 0.11
+    },
+    {
+      "action": "调用训练",
+      "message": "第 1/3 折，留出 S01。",
+      "at_s": 0.11
+    },
+    {
+      "action": "读取真实评测",
+      "message": "S01 · EEGNet 52.9%，CSP + LDA 74.6%。",
+      "at_s": 4.69
+    },
+    {
+      "action": "调用训练",
+      "message": "第 2/3 折，留出 S02。",
+      "at_s": 4.69
+    },
+    {
+      "action": "读取真实评测",
+      "message": "S02 · EEGNet 49.6%，CSP + LDA 65.3%。",
+      "at_s": 8.16
+    },
+    {
+      "action": "调用训练",
+      "message": "第 3/3 折，留出 S03。",
+      "at_s": 8.16
+    },
+    {
+      "action": "读取真实评测",
+      "message": "S03 · EEGNet 56.1%，CSP + LDA 88.3%。",
+      "at_s": 11.45
+    },
+    {
+      "action": "比较并复核",
+      "message": "当前数据优先复核 CSP + LDA。平衡准确率按组等权平均；EEGNet 比 CSP + LDA 低 23.2 个百分点。两种模型分别领先 0 组与 3 组，持平 0 组。",
+      "at_s": 11.45
+    },
+    {
+      "action": "定位错分",
+      "message": "S02 · Run 1 · 源试次 7，真实标签 右手。",
+      "at_s": 11.45
+    }
+  ],
+  "decision": {
+    "title": "当前数据优先复核 CSP + LDA",
+    "reason": "平衡准确率按组等权平均；EEGNet 比 CSP + LDA 低 23.2 个百分点。两种模型分别领先 0 组与 3 组，持平 0 组。",
+    "next_action": "查看表现较低的留出组，再在新的独立分组复核模型排序。",
+    "preferred": "CSP + LDA",
+    "mean_difference": -0.2322291992721813,
+    "wins": [
+      0,
+      3
+    ],
+    "ties": 0,
+    "rule": "至少两组；组均差距至少 2 个百分点；领先组数达到三分之二。此为实验复核规则。",
+    "models": [
+      {
+        "model": "EEGNet",
+        "accuracy": 0.5303431009556049,
+        "balanced_accuracy": 0.5284664698672028,
+        "macro_f1": 0.5066609329061699,
+        "inference_ms": 0.5375499604269862
+      },
+      {
+        "model": "CSP + LDA",
+        "accuracy": 0.7613334183774007,
+        "balanced_accuracy": 0.760695669139384,
+        "macro_f1": 0.7563810668759618,
+        "inference_ms": 0.12153328862041235
+      }
+    ]
+  },
+  "example": {
+    "holdout": "S02",
+    "trial": 144,
+    "subject": "S02",
+    "block": "Run 1",
+    "source_trial": 7,
+    "label": "右手",
+    "eegnet": "右手",
+    "csp_lda": "左手",
+    "score": 0.5926466584205627
+  },
+  "warnings": [],
+  "test_trials": 411,
+  "elapsed_s": 11.45
+}

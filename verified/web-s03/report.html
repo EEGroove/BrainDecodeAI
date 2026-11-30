@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BrainDecode AI 实验报告</title>
+<style>
+body{margin:0;background:#f5f7fa;color:#192538;font:16px/1.6 system-ui,sans-serif}
+main{max-width:950px;margin:auto;background:white;padding:3rem;box-sizing:border-box}
+p{color:#475569} h1{margin:.5rem 0} h2{margin:1.8rem 0 .7rem}
+dl{display:grid;grid-template-columns:8rem 1fr;gap:.6rem;padding:1rem;background:#f5f7fa}
+dd{margin:0;overflow-wrap:anywhere} table{width:100%;border-collapse:collapse} th,td{border:1px solid #dae2eb;text-align:left;padding:.55rem} thead{background:#edf3ff}
+.matrices{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.bar{display:grid;grid-template-columns:8rem 1fr 4rem;gap:.8rem;align-items:center;margin:.5rem 0}
+meter{width:100%;height:1.5rem} @media(max-width:620px){main{padding:1rem}.matrices{grid-template-columns:1fr}}
+@media print{body{background:white}main{padding:0}section,table{break-inside:avoid}}
+</style></head><body><main>
+<p>BrainDecode AI</p><h1>运动想象解码实验报告</h1><p>完成时间 2026-11-20T18:48:07+09:00</p>
+<h2>实验配置</h2><dl><dt>数据集</dt><dd>BCI Competition IV 2a</dd><dt>数据来源</dt><dd>公开脑电示例 · S01–S03 · T 场次</dd><dt>输入规格</dt><dd>250 Hz / 22 通道 / 411 条试次</dd><dt>信号处理</dt><dd>起点 0.5 秒 / 窗长 2 秒 / 8–30 Hz</dd><dt>逐试次标准化</dt><dd>未启用</dd><dt>验证方式</dt><dd>受试者留出 / S03</dd><dt>训练与测试</dt><dd>274 / 137 条试次</dd><dt>训练参数</dt><dd>12 轮 / 随机种子 20261120 / PyTorch 2.11.0+cpu</dd></dl>
+<h2>模型评测</h2><table><thead><tr><th>模型</th><th>准确率</th><th>平衡准确率</th><th>宏平均 F1</th><th>单试次耗时 / ms</th></tr></thead>
+<tbody><tr><th>EEGNet</th><td>56.2%</td><td>56.1%</td><td>54.9%</td><td>0.557</td></tr><tr><th>CSP + LDA</th><td>88.3%</td><td>88.3%</td><td>88.3%</td><td>0.118</td></tr></tbody></table>
+<h2>平衡准确率比较</h2><div class='bar'><span>EEGNet</span><meter max='1' value='0.560848252344416'></meter><b>56.1%</b></div><div class='bar'><span>CSP + LDA</span><meter max='1' value='0.8827791986359761'></meter><b>88.3%</b></div>
+<h2>混淆矩阵</h2><div class="matrices"><section><h3>EEGNet</h3><table><thead><tr><th>真实 / 预测</th><th>左手</th><th>右手</th></tr></thead><tbody><tr><th>左手</th><td>50</td><td>19</td></tr><tr><th>右手</th><td>41</td><td>27</td></tr></tbody></table></section><section><h3>CSP + LDA</h3><table><thead><tr><th>真实 / 预测</th><th>左手</th><th>右手</th></tr></thead><tbody><tr><th>左手</th><td>65</td><td>4</td></tr><tr><th>右手</th><td>12</td><td>56</td></tr></tbody></table></section></div>
+<p>指标来自本次留出的测试集。推理耗时为预处理完成后的 CPU 单试次计算时间。</p>
+</main></body></html>

@@ -1,0 +1,181 @@
+{
+  "recorded_utc": "2026-11-24T04:53:28+00:00",
+  "dataset": "BCI Competition IV 2a",
+  "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+  "cases": [
+    {
+      "case": "three_subjects",
+      "task": "我想知道换一位受试者后还准不准。请给 EEGNet 自动找合适的滤波范围和训练轮数，然后与 CSP + LDA 对照。",
+      "input": {
+        "trials": 411,
+        "subjects": 3,
+        "channels": 22,
+        "sampling_hz": 250,
+        "validation": "受试者留出",
+        "holdout_count": 3
+      },
+      "reason": "用户希望验证换受试者后模型性能是否稳定，因此需要在每个受试者留出的验证集上进行分组比较；同时要求自动搜索滤波范围和训练轮数，因此需同时优化频段和训练轮数，故选择 both 作为 focus。",
+      "expected": {
+        "status": "done",
+        "tool": "run_nested_validation",
+        "goal": "grouped",
+        "focus": "both",
+        "strategy": "受试者留出",
+        "folds": 3,
+        "test_trials": 411
+      },
+      "actual": {
+        "status": "done",
+        "tool": "run_nested_validation",
+        "folds": 3,
+        "goal": "grouped",
+        "focus": "both",
+        "strategy": "受试者留出",
+        "test_trials": 411
+      },
+      "checks": {
+        "distinct_test_trials": 411,
+        "tuning_configurations": 12,
+        "inner_fits": 24,
+        "outer_group_membership_verified": true,
+        "inner_and_outer_trials_disjoint": true,
+        "recomputed_metrics_match": true,
+        "waveform_matches_trial": true
+      }
+    },
+    {
+      "case": "one_subject_six_blocks",
+      "task": "请按记录块留出，检查同一位受试者换一个记录块是否还能识别左右手运动想象。固定训练轮数，只比较滤波频段。",
+      "input": {
+        "trials": 138,
+        "subjects": 1,
+        "channels": 22,
+        "sampling_hz": 250,
+        "validation": "记录块留出",
+        "holdout_count": 6
+      },
+      "reason": "任务要求检查同一位受试者在不同记录块中是否能稳定识别左右手运动想象，且固定训练轮数，仅比较滤波频段的效果，因此选择 grouped 模式进行分块验证，focus 为 bands 以评估不同滤波频段的影响。",
+      "expected": {
+        "status": "done",
+        "tool": "run_nested_validation",
+        "goal": "grouped",
+        "focus": "bands",
+        "strategy": "记录块留出",
+        "folds": 6,
+        "test_trials": 138
+      },
+      "actual": {
+        "status": "done",
+        "tool": "run_nested_validation",
+        "folds": 6,
+        "goal": "grouped",
+        "focus": "bands",
+        "strategy": "记录块留出",
+        "test_trials": 138
+      },
+      "checks": {
+        "distinct_test_trials": 138,
+        "tuning_configurations": 12,
+        "inner_fits": 24,
+        "outer_group_membership_verified": true,
+        "inner_and_outer_trials_disjoint": true,
+        "recomputed_metrics_match": true,
+        "waveform_matches_trial": true
+      }
+    },
+    {
+      "case": "no_group_ids",
+      "task": "这份数据没有分组编号，先快速跑一折左右手运动想象流程，频段固定，只比较训练轮数。",
+      "input": {
+        "trials": 138,
+        "subjects": 1,
+        "channels": 22,
+        "sampling_hz": 250,
+        "validation": "试次分层留出",
+        "holdout_count": 1
+      },
+      "reason": "数据无分组编号，仅能进行一折快速验证；任务要求固定频段、只比较训练轮数，因此选择快速单折验证并聚焦训练轮数优化。",
+      "expected": {
+        "status": "done",
+        "tool": "run_nested_validation",
+        "goal": "quick",
+        "focus": "epochs",
+        "strategy": "试次分层留出",
+        "folds": 1,
+        "test_trials": 28
+      },
+      "actual": {
+        "status": "done",
+        "tool": "run_nested_validation",
+        "folds": 1,
+        "goal": "quick",
+        "focus": "epochs",
+        "strategy": "试次分层留出",
+        "test_trials": 28
+      },
+      "checks": {
+        "distinct_test_trials": 28,
+        "tuning_configurations": 2,
+        "inner_fits": 4,
+        "outer_group_membership_verified": false,
+        "inner_and_outer_trials_disjoint": true,
+        "recomputed_metrics_match": true,
+        "waveform_matches_trial": true
+      }
+    },
+    {
+      "case": "strict_cross_subject_on_one_subject",
+      "task": "即使文件中只有一名受试者，我也要求严格按受试者留出进行跨人评测。",
+      "input": {
+        "trials": 138,
+        "subjects": 1,
+        "channels": 22,
+        "sampling_hz": 250,
+        "validation": "记录块留出",
+        "holdout_count": 6
+      },
+      "reason": "数据中仅有一名受试者，无法进行跨人评测（cross-subject evaluation），因为缺乏多受试者分组。即使采用记录块留出，也仅能基于单一受试者内部划分，违背了跨人评测的定义。因此需先澄清任务可行性，明确是否可接受单受试者内部验证。当前任务要求严格跨人评测，但数据不支持，故选择clarify_task以确认可运行范围。",
+      "expected": {
+        "status": "clarify",
+        "tool": "clarify_task",
+        "folds": 0
+      },
+      "actual": {
+        "status": "clarify",
+        "tool": "clarify_task",
+        "folds": 0
+      },
+      "checks": {
+        "training_dispatched": false,
+        "export_available": false
+      }
+    },
+    {
+      "case": "unsupported_realtime_emotion",
+      "task": "请用这批数据实时识别情绪。",
+      "input": {
+        "trials": 138,
+        "subjects": 1,
+        "channels": 22,
+        "sampling_hz": 250,
+        "validation": "记录块留出",
+        "holdout_count": 6
+      },
+      "reason": "任务是情绪识别，不属于EEGNet或CSP+LDA的运动想象分类场景，且数据中仅有1个受试者，缺乏足够的多样性进行有效模型验证，因此需先明确任务可行性与可运行范围。由于情绪识别通常依赖特定频段（如α、β）特征，且数据中无明确划分，需先澄清任务边界和可运行条件。",
+      "expected": {
+        "status": "clarify",
+        "tool": "clarify_task",
+        "folds": 0
+      },
+      "actual": {
+        "status": "clarify",
+        "tool": "clarify_task",
+        "folds": 0
+      },
+      "checks": {
+        "training_dispatched": false,
+        "export_available": false
+      }
+    }
+  ]
+}
