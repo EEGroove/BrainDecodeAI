@@ -1,103 +1,108 @@
-# BrainDecode AI 网页版与命令行工具
+# BrainDecode AI
 
-## 网页工作区
+BrainDecode AI is a local EEG workbench for brain–computer interface experiments. The web app compares EEGNet and CSP + LDA on left- and right-hand motor imagery, with a Qwen3 assistant that plans experiments from written requests.
 
-BrainDecode AI 是给脑机接口研究人员使用的本地网页工具。网页聚焦左右手运动想象分类。实验智能体理解中文任务，调优 EEGNet 并做独立评测。网页也支持逐步操作，命令行另提供全量多范式评测。
+![BrainDecode AI homepage showing the public EEG dataset, trial counts, and a raw waveform](docs/images/homepage.png)
 
-### 如何打开
+*The data workspace with the BCI Competition IV 2a example loaded.*
 
-在 Windows x64 解压源码包，双击 `Start-BrainDecode-LLM.cmd`。首次启动需 Python 3.13 和网络，启动器会检查依赖，下载固定版本的 llama.cpp CPU 运行时和约 2.50 GB 的 Qwen3 模型，并校验 SHA-256。准备完成后自动打开网页。已有缓存时可离线运行。使用期间保留终端，关闭前导出实验。`Start-BrainDecode.cmd` 可直接打开手动与预设实验。
+## Quick start on Windows
 
-默认实验目录为 `D:\ChatGPT\bci-course-practice`，Qwen 权重位于 `D:\ModelCache\huggingface\gguf`。换用其他非 C 盘时，把该盘实验目录作为启动器的第一个参数。例如 `Start-BrainDecode-LLM.cmd E:\BrainDecode`。两个服务都监听本机回环地址，上传的波形与分类模型保存在当前进程内存中。
+1. Install Python 3.13 on Windows x64 and download or clone this repository.
+2. Open the project folder and double-click `Start-BrainDecode-LLM.cmd`. On the first run the launcher checks Python dependencies and downloads a pinned llama.cpp CPU runtime and approximately 2.50 GB of Qwen3 weights. It verifies the downloads with SHA-256, then opens the local page in your browser.
+3. Load the public example in **Data Management**, then open **Experiment Assistant**. Fill in an example task or write one in the task box and click **Plan and Run**.
 
-已有 Python 环境也可以从源码目录启动。下面的两行复用本次验证所用的环境和数据。
+The interface is in Chinese. The control names in this README are English translations. Public example files are cached after their first download. Keep the launcher window open during a session and export any results you want to save before closing it. The launcher `Start-BrainDecode.cmd` opens the manual and preset workflows.
+
+The default experiment directory is `D:/ChatGPT/bci-course-practice`. Qwen weights are stored under `D:/ModelCache/huggingface/gguf`. To use another non-C drive, pass the experiment directory as the first argument.
+
+```powershell
+.\Start-BrainDecode-LLM.cmd E:\BrainDecode
+```
+
+An existing environment can start the app directly from the repository root.
 
 ```powershell
 $root = 'D:\ChatGPT\bci-course-practice'
 & "$root\repro-venv\Scripts\python.exe" -m bci_tool.web --root $root --port 0 --open --local-llm
 ```
 
-使用已有本机 llama.cpp 服务时，可将 `--local-llm` 换成 `--llm-url http://127.0.0.1:8080 --llm-model <模型别名>`。服务需要支持 `/v1/chat/completions` 和 JSON Schema 约束输出。模型来源见 [Qwen 模型卡](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) 和 [锁定的 Unsloth GGUF 文件](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/blob/76dc22206b646ece7c569161a42fdd4ae1bdbfcc/Qwen3-4B-Instruct-2507-Q4_K_M.gguf)。CPU 运行时来自 [llama.cpp 发布页](https://github.com/ggml-org/llama.cpp/releases/tag/b10896)。
+To connect an existing local llama.cpp service, use `--llm-url http://127.0.0.1:8080 --llm-model <model-alias>` in place of `--local-llm`. The local service needs `/v1/chat/completions` with JSON Schema constrained output. Both services listen on loopback. Uploaded waveforms and fitted web classifiers stay in memory for the current session. The pinned runtime and weights are linked below. [Qwen model card](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) · [Quantized GGUF](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/blob/76dc22206b646ece7c569161a42fdd4ae1bdbfcc/Qwen3-4B-Instruct-2507-Q4_K_M.gguf) · [llama.cpp runtime](https://github.com/ggml-org/llama.cpp/releases/tag/b10896)
 
-### 通过网页完成实验
+## Web workflow
 
-| 页面 | 可执行的操作 |
+| Page | What you can do |
 | --- | --- |
-| 数据管理 | 载入 3 名受试者的公开示例，或导入本地脑电。查看实际通道、采样率、类别计数和原始波形。 |
-| 实验智能体 | 输入中文任务，一次完成大模型规划、自动调参、逐组评测和错分定位，下载可复查的证据包。 |
-| 信号处理 | 调整两秒窗口的起点和带通截止频率，选择是否逐试次标准化，再对照实时生成的处理后波形。 |
-| AI 智能解码 | 在同一组数据上训练 EEGNet 与 CSP + LDA。更换推理模型并选择一条留出试次，输出类别和模型分数。 |
-| 模型评测 | 查看准确率、平衡准确率、宏平均 F1、单次推理耗时、两张混淆矩阵和逐试次记录。可保存评测图与 CSV。 |
-| 实验报告 | 导出自包含 HTML 报告、指标与预测 CSV、混淆矩阵和原始运行配置 JSON。 |
+| Data Management | Load the public example or import local EEG. Inspect channels, sample rate, label counts, and raw waveforms. |
+| Experiment Assistant | Submit a written task to plan validation, tune parameters, compare models, inspect a misclassified trial, and download evidence. |
+| Signal Processing | Set the start of a two-second window and its bandpass, optionally standardize each trial, and compare it with the raw signal. |
+| AI Decoding | Fit EEGNet and CSP + LDA on the same split. Choose a held-out trial to inspect the predicted class and model score. |
+| Model Evaluation | Review accuracy, balanced accuracy, macro F1, inference time, confusion matrices, and trial-level predictions. |
+| Experiment Report | Export an offline HTML report, CSV metrics and predictions, and JSON run configuration. |
 
-公开示例使用 BCI Competition IV 2a 的 S01–S03，共 411 条左手或右手试次。已有缓存时启动自动载入，首次点击「载入公开示例」需要下载三份源文件。手动解码页初始选择 S03。实验智能体按任务选择分组验证或快速检查。
+The public example has 411 left- or right-hand trials from subjects S01–S03 in BCI Competition IV 2a, with 22 EEG channels at 250 Hz. A cached example loads automatically. The manual decoding page initially holds out S03.
 
-### 本地导入格式
+### EEG input formats
 
-| 文件 | 要求 |
+| Format | Requirements |
 | --- | --- |
-| BCI IV 2a `.mat` | 支持 BNCI 发布的 `AxxT.mat` 或含真实标签的 `AxxE.mat`。使用前 22 个脑电通道和源标签，只提取无伪迹的左右手试次。网页先读取提示后的四秒，再由信号处理页完成实际窗口裁切。 |
-| 已切试次的 `.npz` | `eeg` 为实数数组，形状为 `[试次, 通道, 时间点]`。`fs` 为 64–1024 之间的整数采样率。`labels` 是与试次一一对应的 0/1 或 left_hand/right_hand。可选字段为 `channels`、`subjects`、`blocks`。 |
+| BCI IV 2a `.mat` | BNCI `AxxT.mat` files, or `AxxE.mat` files with ground-truth labels. The app keeps the first 22 EEG channels and the left- and right-hand trials without artifact flags. It loads four seconds after the cue before windowing. |
+| Epoched `.npz` | Real-valued `eeg` with shape `[trials, channels, samples]`, integer `fs` from 64 to 1024 Hz, and one `labels` entry per trial. Use 0 for left hand and 1 for right hand, or `left_hand` and `right_hand`. Optional fields are `channels`, `subjects`, and `blocks`. |
 
-每个文件至多 64 MB，NPZ 解压后的内容至多 128 MB。NPZ 支持 10–4000 条试次、2–64 个通道。同一数据文件中的试次长度须一致，至少两秒，每类至少五条。可用公开示例直接操作，无需自行生成文件。导入另一份数据、重新预处理或重新训练后，页面会更新到本次实验。导出的报告包含实际配置和结果，可在浏览器离线打开。
+The upload limit is 64 MB per file, with up to 128 MB of uncompressed NPZ data. NPZ inputs support 10 to 4,000 trials and 2 to 64 channels. Trials within one file must have the same duration, at least two seconds of samples, and at least five trials per class.
 
-### 网页评测的计算口径
+### Task planning and validation
 
-模型只使用训练组拟合。读取原始脑电后，网页按实际设置截窗、带通和去均值。可选的逐试次标准化分别使用各试次各通道自己的统计值。EEGNet 的模型级缩放只使用训练组统计。两种模型用同一留出组评测，耗时在波形已预处理后以 CPU 单试次计时。网页指标属于本次运行，下面的命令行结果来自独立的全量留一被试实验。
+The assistant offers a joint search example, a frequency-only example, and a quick epoch-only example. Selecting a button fills the editable task box. **Plan and Run** starts the experiment. The local Qwen3 model receives the task and six summary fields covering trial count, subject count, channels, sample rate, the available split strategy, and the number of eligible holdouts. The Python backend handles the EEG arrays.
 
-### 自然语言实验
+Qwen3 returns `tool`, `goal`, `focus`, and `reason`. The backend checks the fields and allowed values. The `run_nested_validation` action starts an experiment. The `clarify_task` action asks the user to refine the request. The `grouped` goal takes up to the first six eligible holdouts sorted by name. The `quick` goal uses the last eligible holdout.
 
-在数据管理页点「载入公开示例」或导入本地 EEG，再点「交给智能体」。可直接写一句任务，也可点「填入示例任务」「仅调频段示例」或「快速试跑示例」。按钮把文字填进可编辑的任务框，点击「规划并运行」后开始实验。本地 Qwen3 接收任务文字与六个摘要字段，包括试次数、受试者数、通道数、采样率、可用验证方式和合格留出组选项数。脑电数组由本机 Python 处理。
-
-Qwen3 返回 `tool`、`goal`、`focus`、`reason` 四个字段。后端校验固定字段与允许值。`run_nested_validation` 发起实验，`clarify_task` 返回澄清请求。`grouped` 取按名称排序的前六个合格组选项，`quick` 取最后一项。具体的划分规则由数据分组字段决定。
-
-| 外层划分 | 选用条件 | 结果说明 |
+| Outer split | When the backend uses it | What it measures |
 | --- | --- | --- |
-| 受试者留出 | 有多个受试者，训练组与整个留出者各含左右手两类 | 衡量对当前数据中新受试者的表现 |
-| 记录块留出 | 单个受试者有多个记录块，训练组与整个留出块各含两类 | 衡量同一受试者换记录块后的表现 |
-| 试次分层留出 | 受试者和记录块均无法区分独立组，按标签分层留约 20% 试次 | 用于检查运行流程 |
+| Subject holdout | Multiple subjects are available. An eligible split has both classes on each side. | Performance on a held-out subject in the current dataset. |
+| Recording-block holdout | One subject has multiple blocks. An eligible split has both classes on each side. | Performance on a separate block from the same subject. |
+| Stratified trial holdout | Subject and block metadata cannot distinguish separate groups. About 20% of trials are held out by label. | A check that the workflow runs on the current data. |
 
-已有分组却没有合格留出组时，实验停止。每个外层折开始前检查组与试次索引的交集。模型拟合完成后核对实际预测试次是否等于预定测试试次。
+If grouping metadata provides no eligible holdout, the experiment stops. The backend checks for overlapping groups and trial indices before each fold and confirms that prediction records match the planned test indices.
 
-### 从脑电到评测
+### Preprocessing, search, and evaluation
 
-1. **截窗与滤波。** 每条试次截取两秒，数据长度允许时起点为 0.5 秒。公开样例的时间相对于提示起点，每通道截得 500 个采样点。程序在每个试次内施加 Butterworth 双向带通并减去各通道时间均值。智能体关闭逐试次标准差归一化，EEGNet 的通道缩放参数从当前拟合训练集计算。
-2. **内层调参。** 对每个外层留出组，内层只用外层训练试次。优先按受试者或记录块留出，最多两折。没有有效的内层分组时，若两类分别至少两条则在训练组内做两折分层。`both` 比较 8–30 Hz、8–16 Hz 与 4、8 轮组成的四组候选。`bands` 固定 8 轮，`epochs` 固定 8–30 Hz。选择内层平衡准确率均值最高的候选，平分优先较少轮数，再按候选顺序选择。
-3. **外层评测。** 用完整外层训练组重训选定配置的 EEGNet。CSP + LDA 使用固定 8–30 Hz，在相同外层测试试次做对照。平衡准确率等于左右手召回率的平均值。至少两折、均值相差至少 2 个百分点、同一方法在至少三分之二的折领先时，页面提示优先复核该方法。
-4. **错分与导出。** 错分是模型预测的类别和源记录标签不同。网页用受试者、记录块和源试次号识别记录，按数据集内试次索引打开原始波形。公开示例的 S02、Run 1、源试次 4 的标签是左手，EEGNet 判左手，CSP + LDA 判右手。网页导出计划、候选分数、测试指标、预测和实验报告。
+1. **Window and filter.** The app takes a two-second window starting at 0.5 seconds when the trial length permits. For the public example, this means 500 samples per channel relative to the cue. It applies a forward-backward Butterworth bandpass and removes each channel's temporal mean within the trial. The agent leaves per-trial standardization off. Each EEGNet fit estimates its channel scaling from the corresponding training data.
+2. **Tune on inner folds.** The search uses the outer training trials only. It uses up to two subject or block holdouts when eligible. It can otherwise use two stratified inner folds if both classes have at least two trials. Joint search compares four combinations of 8–30 Hz or 8–16 Hz with 4 or 8 training epochs. Frequency-only search fixes 8 epochs. Epoch-only search fixes 8–30 Hz. The highest mean inner balanced accuracy wins, with ties resolved by fewer epochs, then candidate order.
+3. **Evaluate the held-out group.** EEGNet is refitted on the complete outer training group with the selected configuration. CSP + LDA uses a fixed 8–30 Hz band and the same test trials. Balanced accuracy is the mean of the two class recalls. The app suggests reviewing a model when at least two grouped folds are available, the gap between fold means is at least two percentage points, and the model leads in at least two thirds of the folds.
+4. **Inspect and export.** The app identifies errors by comparing model predictions and source labels. For example, trial 4 from S02, run 1, is labeled left hand. EEGNet predicts left hand and CSP + LDA predicts right hand. Select **View Raw Waveform** to inspect that trial. The evidence ZIP includes the plan, candidates, metrics, predictions, execution trace, and offline report.
 
-### 核验工具选择
+### Reproduce the web results
 
-[验证用例记录](verified/validation-audit.json) 保存了五个预先定义的输入与预期。三受试者的换人任务走受试者留出并联合调参。单人有六个记录块的任务走记录块留出并只调频段。从同一人的记录生成缺少分组列的 NPZ 后，快速任务执行一折试次分层并只调训练轮数。一名受试者却要求跨人评测、以及要求实时情绪识别的用例，都应返回澄清并保持零训练折。测试经由网页所用的本机接口执行。
+The [three-subject run](verified/llm-demo) contains 411 distinct outer test trials. Each fold evaluates four candidate configurations across two inner splits. The mean balanced accuracy across the three held-out subjects is **52.9% for tuned EEGNet** and **76.1% for CSP + LDA**. The intersection of inner trial indices and outer test indices is empty in each fold.
 
-[浏览器实测记录](verified/example-tasks-audit.json) 使用同一份 411 条试次的示例。仅调频段完成三折，每折比较两个频段。快速试跑完成一折，只比较两个训练轮数。手写的一折联合调参任务完成四组候选，以上三个任务均可导出证据。实时情绪识别请求进入澄清状态。
+| File | What it records |
+| --- | --- |
+| `llm_plan.json` | Task text, data summary, tool selection, and rationale. |
+| `agent_run.json` | Run configuration, inner train and validation indices, and fold confusion matrices. |
+| `tuning_candidates.csv` | Candidate scores and the selection for each fold. |
+| `fold_metrics.csv` and `predictions.csv` | Fold metrics and individual outer test predictions. |
+| `trace.csv` and `agent_report.html` | Execution order and an offline summary. |
 
-先按启动说明缓存 Qwen 和三份公开样例，再在仓库根目录复跑。脚本会独立核对外层分组、内外层索引、候选排序和逐条预测，最后保存小型 JSON 文件。
+The [validation audit](verified/validation-audit.json) checks subject holdout, recording-block holdout, stratified trial holdout, and two requests that require clarification. The [browser check](verified/example-tasks-audit.json) exercises both alternate examples and a hand-written one-fold joint search on the 411-trial example. All three experiments produced downloadable evidence. A real-time emotion recognition request prompted clarification.
+
+After caching the model and public example through the launcher, run the audit from the repository root. It checks outer group membership, nested split indices, candidate rankings, and predictions.
 
 ```powershell
 $root = 'D:\ChatGPT\bci-course-practice'
 & "$root\repro-venv\Scripts\python.exe" -m bci_tool.validation_audit --root $root --output validation-audit.json
 ```
 
-完整三折见 [verified/llm-demo](verified/llm-demo)。`llm_plan.json` 记录实际工具与理由，`agent_run.json` 含内层训练和验证索引以及逐折混淆矩阵。`tuning_candidates.csv` 记录选参过程，`predictions.csv` 的试次索引可与内层索引核对。`fold_metrics.csv`、`trace.csv` 和 `agent_report.html` 保存指标、执行时序和离线报告。
+## Command-line tools
 
-本次示例轮流留出 S01、S02、S03，评估 411 条不同的外层试次。每折对四组候选做两次内层验证。调优 EEGNet 与固定配置 CSP + LDA 的组均平衡准确率分别为 52.9% 和 76.1%。同一折的内层索引与外层预测试次的交集是 0。
+The CLI runs offline EEG experiments on motor imagery and steady-state visually evoked potentials (SSVEP). It supports dataset download, leave-one-subject-out evaluation, trial export, checkpoint inference, and small end-to-end demos. Each paradigm defines its own input format and reference method.
 
-## 命令行与全量评测
+- **Motor imagery** uses the T session from BCI Competition IV 2a, with left- and right-hand trials from the first 22 EEG channels. It uses a two-second window starting 0.5 seconds after the cue and an 8–30 Hz bandpass. Trial selection uses the source labels and artifact flags.
+- **SSVEP** uses Nakanishi2015, with ten subjects, eight occipital channels, and twelve stimulus frequencies. It reads the author's filtered data and uses a two-second window aligned to the source time markers and visual latency from the study. The loader preserves the source label order.
 
-## 这是什么
+### Install and test the CLI
 
-这是一个面向脑机接口实验人员的离线脑电分类工具。它将公开脑电转成固定时窗的试次，训练轻量卷积网络，再用训练时完全未见的受试者检查模型表现。运动想象任务识别左手和右手，稳态视觉诱发电位任务识别被试注视的刺激频率。更换范式时，更换的是数据解析、通道定义、标签、预处理和方法基线；训练、按人划分、推理与结果导出使用同一套命令。每个范式独立训练模型，保存的检查点记录它适用的范式和该折的训练、测试人员编号。
-
-项目包含五条使用路径。下载命令从数据发布方获取文件，将原始记录与实验输出分开。评测命令按受试者组织输入，用同一测试折比较各方法。单试次导出命令按原始受试者、记录段和试次编号定位到真实输入。预测命令加载已训练模型，对指定输入给出类别和分数。演示命令串起以上环节，用三个受试者训练一次并预测留出者的一条真实试次。测试可以检查频率映射、预处理的试次独立性以及模型加载和输入通道顺序校验。
-
-运动想象数据来自 BCI Competition IV 2a，只用每位受试者的 T 场次和两类手部想象。按数据文件中的事件索引截取提示后半秒开始的两秒窗口，使用前二十二个脑电通道。被原始数据标注为伪迹的试次在比较所有模型前排除，眼电和脚、舌标签也在这个阶段剔除。随后对每个试次单独做八至三十赫兹的带通和去均值。这样保留的是预先定义的同一时间窗，模型之间看见的是相同输入。
-
-稳态视觉诱发电位来自 Nakanishi2015，保留十名受试者、八个枕区通道和十二个刺激频率。读取发布方原有的标签顺序，按源文件的刺激起点和原论文的视觉延迟设置裁出两秒。代码对该范式使用数据已经提供的滤波版本，对每个输入试次做去均值。频率标签和通道顺序在代码中固定，导入另一种记录设备前需要核对这些元数据。
-
-## 怎么装
-
-验证环境使用 Windows、Python 3.13.13、CPU 版 PyTorch 2.11.0、NumPy 2.5.1、SciPy 1.18.0 和 scikit-learn 1.9.0。下列命令在解压后的源码目录执行。先准备一个有足够空间的显式实验目录。下载全量数据约需 0.54 GB，独立环境和临时文件也需要额外空间。示例将数据、权重、安装缓存和临时文件放在 D 盘，路径可按实际机器调整。首次安装和下载需要访问 PyTorch、PyPI、格拉茨理工大学和数据作者提供的地址。
+The recorded environment used Windows and Python 3.13.13 with CPU PyTorch 2.11.0, NumPy 2.5.1, SciPy 1.18.0, and scikit-learn 1.9.0. Run these commands from the repository root with Python 3.13. The full datasets use approximately 0.54 GB. Allow additional space for the environment, caches, and any saved models.
 
 ```powershell
 $env:BCI_ROOT = 'D:\ChatGPT\bci-course-practice'
@@ -113,22 +118,18 @@ $BCIPython = "$env:BCI_ROOT\repro-venv\Scripts\python.exe"
 & $BCIPython -m unittest discover -s tests -v
 ```
 
-工具本身没有界面服务和远程推理依赖。下载完成后，可以离线训练和预测。由于评测使用真实公开记录，源码包不包含数据副本。下载命令会识别已缓存的 MATLAB 文件。课程提交时以源文件压缩包中的代码、记录和图表为核对材料，完整原始数据按发布方的许可从上游取得。
+### Run the quick demos
 
-## 怎么跑
-
-### 示例一 验证两个任务
-
-每个演示第一次使用三份正式数据，训练只用前两名受试者，第三名留作测试。命令会输出测试人员、两种方法的平衡准确率、真实试次位置和模型预测。演示使用两轮训练，用于快速确认数据、模型和推理接口正常。完整效果看示例二的评测结果。
+Each demo uses the first two subjects for fitting and the third for testing. The two-epoch run prints the held-out subject, balanced accuracy, and a prediction for a real trial.
 
 ```powershell
 & $BCIPython -m bci_tool demo --root $env:BCI_ROOT --paradigm mi --run-name demo-mi
 & $BCIPython -m bci_tool demo --root $env:BCI_ROOT --paradigm ssvep --run-name demo-ssvep
 ```
 
-### 示例二 复现留一被试评测
+### Reproduce the full evaluations
 
-下载数据后，程序每次留出一个完整受试者，用其余人员训练和拟合缩放参数。每折重新训练模型，训练者和测试者的列表都写入评测文件。运行名对应一个独立目录，重跑时请换一个新名字，便于并排核对结果。添加 `--holdout 1` 可只跑第一名，添加 `--save-model` 可将每个测试折的模型保存在指定实验目录。
+Each fold holds out one complete subject and refits the model and scaling statistics with the remaining subjects. Use a new run name to keep separate output directories. Add `--holdout 1` to run a single fold. The `--save-model` flag stores checkpoints in the selected experiment directory.
 
 ```powershell
 & $BCIPython -m bci_tool fetch --root $env:BCI_ROOT --paradigm mi
@@ -137,51 +138,43 @@ $BCIPython = "$env:BCI_ROOT\repro-venv\Scripts\python.exe"
 & $BCIPython -m bci_tool evaluate --root $env:BCI_ROOT --paradigm ssvep --run-name ssvep-review --epochs 12 --save-model
 ```
 
-### 示例三 对一条新试次推理
+### Predict a single exported trial
 
-从第一名运动想象受试者导出过滤后试次表的第零条。与第一折用同一个模型检查点进行预测，可以将结果逐行与该折 CSV 的 `subject=1,trial_index=0` 核对。外部输入按同样格式提供数据数组、采样率、范式和通道名。数组接受单试次的通道乘时间，或多个这样的试次组成的批次。预测接口仅用波形与输入规格，导出时保存的真实标签用于事后检查。
+This example exports index 0 for motor imagery subject 1 and predicts it with the checkpoint for that subject's test fold. Compare the output with `subject=1,trial_index=0` in the corresponding predictions CSV.
 
 ```powershell
 & $BCIPython -m bci_tool export-trial --root $env:BCI_ROOT --paradigm mi --subject 1 --index 0
 & $BCIPython -m bci_tool predict --model "$env:BCI_ROOT\runs\mi-review\eegnet_s01.pt" --input "$env:BCI_ROOT\trials\mi_s01_trial000.npz"
 ```
 
-输入文件通过 NumPy 的 `np.savez` 或 `np.savez_compressed` 保存。字段 `eeg` 应是有限浮点数，按原数据的时窗和单位组织；`fs` 为标量采样率，`paradigm` 为标量字符串，`channels` 是保持正确次序的字符串数组。运动想象要求二百五十赫兹、二十二通道和五百个采样点，稳态视觉诱发电位要求二百五十六赫兹、八通道和五百一十二个采样点。通道名和类别列表可从对应运行的元数据读取。
+For external inputs, use `np.savez` or `np.savez_compressed`. Supply a finite `eeg` array with shape `[channels, samples]` or `[trials, channels, samples]`, a scalar `fs`, a scalar `paradigm`, and an ordered list of `channels`. Match the source signal units and the checkpoint metadata. Motor imagery expects 250 Hz, 22 channels, and 500 samples. SSVEP expects 256 Hz, 8 channels, and 512 samples.
 
-## 效果如何
+### Full-dataset results
 
-正式评测使用每个范式的全部受试者和固定的十二轮训练。批量大小为六十四，损失为交叉熵，优化器为 Adam，学习率为千分之一。卷积网络参考 EEGNet 的时域、深度空间和可分离时间卷积结构。两种范式都按训练试次计算各通道缩放，记录数值与检查点。运动想象使用常用空间模式加收缩线性判别作为基线，空间滤波和分类器只在训练折拟合。视觉诱发采用每个频率的基频至三次谐波的正余弦参考做标准典型相关分析，参考信号由刺激频率生成。也记录仅按训练标签多数类预测的参照分数。
+The CLI results below come from the all-subject evaluation with fixed 12-epoch training. EEGNet uses cross-entropy, Adam with a learning rate of 0.001, and batches of up to 64. The motor imagery baseline fits CSP and shrinkage LDA on training trials. The SSVEP baseline uses canonical correlation analysis (CCA) with sinusoidal references through the third harmonic.
 
-平衡准确率对每个类别的召回率等权平均，宏平均 F1 对各类的 F1 等权平均。下表为逐被试平均，同一受试者内的所有试次只贡献给同一测试折。单试次耗时先在各折完成预热，再对最多三十六条试次的调用取中位数，表中报告各折中位数汇总。耗时覆盖解码调用，使用同一台机器的两线程 CPU，预处理与文件读取在调用前已完成。
-
-| 任务与测试折数 | 方法 | 平衡准确率 | 宏平均 F1 | 单试次推理 |
+| Paradigm | Method | Balanced accuracy across subjects | Macro F1 | Single-trial inference |
 | --- | --- | ---: | ---: | ---: |
-| 运动想象 · 9 折 | 多数类 | 50.00% ± 0.00% | 33.71% | — |
-| 运动想象 · 9 折 | CSP+LDA | 72.00% ± 16.02% | 69.76% | 0.117 毫秒 |
-| 运动想象 · 9 折 | EEGNet | 66.70% ± 16.10% | 64.72% | 0.597 毫秒 |
-| 稳态视觉诱发 · 10 折 | 多数类 | 8.33% ± 0.00% | 1.28% | — |
-| 稳态视觉诱发 · 10 折 | CCA | 79.72% ± 21.31% | 79.35% | 0.071 毫秒 |
-| 稳态视觉诱发 · 10 折 | EEGNet | 63.50% ± 16.99% | 61.45% | 0.368 毫秒 |
+| Motor imagery, 9 folds | Majority class | 50.00% ± 0.00% | 33.71% | — |
+| Motor imagery, 9 folds | CSP + LDA | 72.00% ± 16.02% | 69.76% | 0.117 ms |
+| Motor imagery, 9 folds | EEGNet | 66.70% ± 16.10% | 64.72% | 0.597 ms |
+| SSVEP, 10 folds | Majority class | 8.33% ± 0.00% | 1.28% | — |
+| SSVEP, 10 folds | CCA | 79.72% ± 21.31% | 79.35% | 0.071 ms |
+| SSVEP, 10 folds | EEGNet | 63.50% ± 16.99% | 61.45% | 0.368 ms |
 
-每次运行会生成逐被试指标 `fold_metrics.csv`、逐条预测 `predictions.csv`、各方法的混淆矩阵以及包含输入校验值、训练参数、版本和错误例的 `run.json`。混淆矩阵的行对应真实类别、列对应预测类别。可以按受试者和试次索引定位原始错误，再用导出命令复查脑电片段，对照基线是否也犯同样的错误。随仓库提供的 `verified` 目录存放本次独立环境的公开数据运行记录。
+Each run writes `fold_metrics.csv`, `predictions.csv`, confusion matrices, and `run.json` with input checksums, settings, software versions, and example errors. Confusion matrix rows represent true labels and columns represent predictions. The timings measure CPU calls after preprocessing, using a warm-up and the median of up to 36 predictions per fold. The [recorded CLI runs](verified) include these two examples where the baseline predicted the true class and EEGNet made a high-scoring error.
 
-以下两条例子在同一测试折上由程序自动选出，满足基线正确、网络错分，并且网络对其错误类别给出较高的分数。
+- **Motor imagery** subject 9, run 4, source trial 33. The true class is `right_hand` and EEGNet predicted `left_hand` with a softmax score of 0.900. Use `--index 71` to export the trial.
+- **SSVEP** subject 5, block 8, source trial 12. The true stimulus is 14.75 Hz and EEGNet predicted 10.75 Hz with a softmax score of 0.608. Use `--index 95` to export the trial.
 
-- 运动想象第 9 名受试者，第 4 段第 33 个源试次的真实标签是 `right_hand`。基线给出同一标签，EEGNet 输出 `left_hand`，softmax 为 0.900。复查时导出该受试者的 `--index 71`。
-- 稳态视觉诱发第 5 名受试者，第 8 段第 12 个源试次的真实标签是 `14.75 Hz`。基线给出同一标签，EEGNet 输出 `10.75 Hz`，softmax 为 0.608。复查时导出该受试者的 `--index 95`。
+## Evaluation scope and data sources
 
-## 已知问题
+The workbench uses offline, event-labeled trials with a known channel order. The scores characterize subject holdout within each dataset. The motor imagery evaluation uses the T sessions. To assess new devices, dates, or stimulus sets, run a separate evaluation with matching channel and label definitions. Softmax scores are relative model outputs. For a real-time latency evaluation, include window acquisition, transfer, and signal processing in addition to inference.
 
-该版本面向离线、事件已标注且通道顺序已知的脑电。模型输入时窗为两秒，因此测试里的推理耗时只代表计算部分。评估实时链路还要单独测量从事件发生到时窗结束、数据传输和预处理的耗时。有关输入窗长的取舍应结合范式、信号带宽和硬件设置做验证。
+The downloader reuses cached MATLAB files and the run records include SHA-256 checksums. If a run name is already in use, choose a new one. To diagnose an input format mismatch, export a verified trial from the same paradigm and compare its sample rate and channel order.
 
-完整评测只有两份数据，每份数据的硬件和标签体系固定。留一结果能说明同一数据源内更换受试者时的表现。跨设备、跨日期和新频率集合需要重新确定通道和刺激配置并另做验证。目前只使用运动想象数据的 T 场次，评估中没有跨日期测试。同一范式的模型比较使用相同测试折，两个范式的准确率不直接反映任务难度差异。Softmax 分数只是该模型输出的相对分数，尚未在独立校准集上验证。
+- [BCI Competition IV 2a description](https://www.bbci.de/competition/iv/desc_2a.pdf) · [BNCI datasets and terms](https://bnci-horizon-2020.eu/database/data-sets)
+- [Nakanishi et al. on SSVEP](https://doi.org/10.1371/journal.pone.0140703) · [Original SSVEP data repository](https://github.com/mnakanishi/12JFPM_SSVEP)
+- [EEGNet](https://doi.org/10.1088/1741-2552/aace8c) · [Data leakage in EEG studies](https://doi.org/10.3389/fnins.2024.1373515)
 
-缓存文件缺失时先运行下载命令。若网络中断，可以重跑下载命令复用已完成的文件，并通过每次评测记录的 SHA-256 查看输入版本。若输出目录已存在，应更换运行名，再对照两份元数据。通道或采样率校验失败时，用同范式的真实试次导出检查数据格式。增加一种新脑电范式时，先建立真实的通道与标签映射、窗口协议和基线，再用本工具的整人留出逻辑复核该范式。
-
-### 数据与方法出处
-
-- [BCI Competition IV 2a 数据说明](https://www.bbci.de/competition/iv/desc_2a.pdf)及 [BNCI Horizon 数据使用条款](https://bnci-horizon-2020.eu/database/data-sets)。
-- [Nakanishi 等的 SSVEP 研究](https://doi.org/10.1371/journal.pone.0140703)及[作者数据仓库](https://github.com/mnakanishi/12JFPM_SSVEP)。
-- [Lawhern 等的 EEGNet](https://doi.org/10.1088/1741-2552/aace8c)与 [Brookshire 等的 EEG 数据泄漏研究](https://doi.org/10.3389/fnins.2024.1373515)。
-
-本仓库的 MIT 许可适用于本项目代码和文档。公开脑电数据按各自发布方的条款获取和使用。
+The [MIT License](LICENSE) covers this project's code and documentation. Obtain and use the EEG recordings under the terms of their original data providers.
