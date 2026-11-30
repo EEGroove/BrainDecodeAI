@@ -14,8 +14,6 @@ BrainDecode AI is a local EEG workbench for brain–computer interface experimen
 
 The interface is in Chinese. The control names in this README are English translations. Public example files are cached after their first download. Keep the launcher window open during a session and export any results you want to save before closing it. The launcher `Start-BrainDecode.cmd` opens the manual and preset workflows.
 
-The default experiment directory is `D:/ChatGPT/bci-course-practice`. Qwen weights are stored under `D:/ModelCache/huggingface/gguf`. To use another non-C drive, pass the experiment directory as the first argument.
-
 ```powershell
 .\Start-BrainDecode-LLM.cmd E:\BrainDecode
 ```
